@@ -26,4 +26,24 @@ public class OrdenTrabajoRepository(TallerDbContext contexto)
             .Where(t => ids.Contains(t.OrdenTrabajoId))
             .ToDictionaryAsync(t => t.OrdenTrabajoId, t => t.Total, ct);
     }
+
+    public Task<OrdenTrabajo?> ObtenerUltimaPorPlacaAsync(string placa, CancellationToken ct = default) =>
+        Set.AsNoTracking().Include(o => o.Vehiculo).Include(o => o.EstadoOrden)
+            .Where(o => o.Vehiculo.Placa == placa)
+            .OrderByDescending(o => o.FechaIngreso)
+            .FirstOrDefaultAsync(ct);
+
+    public Task<Dictionary<int, int>> ContarPorEstadoAsync(CancellationToken ct = default) =>
+        Set.GroupBy(o => o.EstadoOrdenId).Select(g => new { g.Key, N = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.N, ct);
+
+    public Task<int> ContarIngresadasDesdeAsync(DateTime desde, CancellationToken ct = default) =>
+        Set.CountAsync(o => o.FechaIngreso >= desde, ct);
+
+    public async Task<decimal> SumarTotalCompletadasDesdeAsync(DateTime desde, CancellationToken ct = default) =>
+        // Una orden completada ya no cambia: FechaActualizacion es su fecha de cierre.
+        await (from o in Set
+               join t in Contexto.TotalesOrden on o.Id equals t.OrdenTrabajoId
+               where o.EstadoOrdenId == EstadoOrdenIds.Completada && o.FechaActualizacion >= desde
+               select t.Total).SumAsync(ct);
 }

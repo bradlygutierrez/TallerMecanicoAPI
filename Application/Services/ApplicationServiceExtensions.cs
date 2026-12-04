@@ -20,6 +20,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ICrudService<VehiculoDto, VehiculoSaveDto>, CrudService<Vehiculo, VehiculoDto, VehiculoSaveDto>>();
 
         services.AddScoped<IOrdenTrabajoService, OrdenTrabajoService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuthService, AuthService>();
         return services;
     }

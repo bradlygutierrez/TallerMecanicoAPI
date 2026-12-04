@@ -16,6 +16,8 @@ public class Repository<T>(TallerDbContext contexto) : IRepository<T> where T : 
     public Task<List<T>> ListarAsync(CancellationToken ct = default) =>
         Set.AsNoTracking().ToListAsync(ct);
 
+    public Task<int> ContarAsync(CancellationToken ct = default) => Set.CountAsync(ct);
+
     public IQueryable<T> Consultar() => Set;
 
     public async Task AgregarAsync(T entidad, CancellationToken ct = default) =>

@@ -2,5 +2,6 @@
   <Project Path="Application/Application.csproj" />
   <Project Path="Domain/Domain.csproj" />
   <Project Path="Infraestructure/Infraestructure.csproj" />
+  <Project Path="Tests/Domain.Tests/Domain.Tests.csproj" />
   <Project Path="TallerMecanicoAPI/TallerMecanicoAPI.csproj" />
 </Solution>

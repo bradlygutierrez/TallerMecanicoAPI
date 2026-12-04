@@ -13,6 +13,10 @@ public static class EstadoOrdenIds
     public const int EnProceso = 2;
     public const int Completada = 3;
     public const int Cancelada = 4;
+
+    /// <summary>Flujo del carro en el taller: Pendiente → EnProceso → Completada; se puede cancelar antes de completar.</summary>
+    public static bool PuedeCambiar(int desde, int hacia) => (desde, hacia) is
+        (Pendiente, EnProceso) or (Pendiente, Cancelada) or (EnProceso, Completada) or (EnProceso, Cancelada);
 }
 
 public static class UsuarioIds
@@ -24,4 +28,5 @@ public static class UsuarioIds
 public static class RolesNombres
 {
     public const string Administrador = "Administrador";
+    public const string Mecanico = "Mecanico";
 }

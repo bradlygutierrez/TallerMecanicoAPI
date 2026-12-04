@@ -56,9 +56,26 @@ Content-Type: application/json
 
 { "vehiculoId": 1, "problemaReportadoId": 1, "detalles": [ { "servicioId": 1, "cantidad": 1 } ] }
 
-### 8. Cambiar estado (2 = EnProceso, 3 = Completada, 4 = Cancelada)
+### 8. Cambiar estado (2 = EnProceso, 3 = Completada, 4 = Cancelada). Flujo: Pendiente -> EnProceso -> Completada; Cancelada solo antes de completar. Pendiente -> Completada se rechaza.
 PUT {{host}}/api/ordenes-trabajo/1/estado
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "estadoOrdenId": 2 }
+
+
+### 9. Registrar un mecánico (solo Administrador).
+# rolId 2 es el id que toma Mecanico tras correr Scripts/03_AgregarRolMecanico.sql en una BD nueva.
+POST {{host}}/api/auth/registrar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombreUsuario": "mecanico1", "password": "Mecanico123!", "rolId": 2 }
+
+### 10. Dashboard (solo Administrador)
+GET {{host}}/api/dashboard
+Authorization: Bearer {{token}}
+
+### 11. Seguimiento del carro por placa
+GET {{host}}/api/ordenes-trabajo/seguimiento/M123456
+Authorization: Bearer {{token}}
