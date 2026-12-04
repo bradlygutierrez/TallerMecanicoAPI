@@ -11,13 +11,13 @@ public interface IOrdenTrabajoService
     Task<OrdenTrabajoDto?> ObtenerAsync(int id, CancellationToken ct = default);
     Task<OrdenTrabajoDto> CrearAsync(OrdenTrabajoCrearDto dto, CancellationToken ct = default);
     Task<OrdenTrabajoDto?> CambiarEstadoAsync(int id, CambiarEstadoOrdenDto dto, CancellationToken ct = default);
+    Task<SeguimientoVehiculoDto?> ObtenerSeguimientoAsync(string placa, CancellationToken ct = default);
 }
 
 public class OrdenTrabajoService(
     IOrdenTrabajoRepository ordenes,
     IRepository<Vehiculo> vehiculos,
     IRepository<ProblemaReportado> problemas,
-    IRepository<EstadoOrden> estados,
     IRepository<Servicio> servicios,
     IUnitOfWork unidadTrabajo,
     IMapper mapper) : IOrdenTrabajoService
@@ -79,14 +79,21 @@ public class OrdenTrabajoService(
         var orden = await ordenes.ObtenerConDetallesAsync(id, ct);
         if (orden is null) return null;
 
-        if (await estados.ObtenerPorIdAsync(dto.EstadoOrdenId, ct) is null)
-            throw new NegocioException("El estado de orden no existe.");
-        if (orden.EstadoOrdenId is EstadoOrdenIds.Completada or EstadoOrdenIds.Cancelada)
-            throw new NegocioException("Una orden completada o cancelada no puede cambiar de estado.");
+        if (!EstadoOrdenIds.PuedeCambiar(orden.EstadoOrdenId, dto.EstadoOrdenId))
+            throw new NegocioException("La orden no puede pasar a ese estado. Flujo: Pendiente → EnProceso → Completada (o Cancelada antes de completar).");
 
         orden.EstadoOrdenId = dto.EstadoOrdenId;
         await unidadTrabajo.SaveChangesAsync(ct);
         return await ConTotalAsync(orden, ct);
+    }
+
+    public async Task<SeguimientoVehiculoDto?> ObtenerSeguimientoAsync(string placa, CancellationToken ct = default)
+    {
+        var orden = await ordenes.ObtenerUltimaPorPlacaAsync(placa, ct);
+        if (orden is null) return null;
+        var totales = await ordenes.ObtenerTotalesAsync([orden.Id], ct);
+        return new SeguimientoVehiculoDto(orden.Vehiculo.Placa, orden.Id, orden.EstadoOrdenId,
+            orden.EstadoOrden.Nombre, orden.FechaIngreso, orden.FechaActualizacion, totales.GetValueOrDefault(orden.Id));
     }
 
     private async Task<OrdenTrabajoDto> ConTotalAsync(OrdenTrabajo orden, CancellationToken ct)

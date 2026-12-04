@@ -1,5 +1,6 @@
 using Application.Dtos;
 using Application.Services;
+using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,7 +23,15 @@ public class OrdenesTrabajoController(IOrdenTrabajoService servicio) : Controlle
         return orden is null ? NotFound() : Ok(orden);
     }
 
+    [HttpGet("seguimiento/{placa}")]
+    public async Task<ActionResult<SeguimientoVehiculoDto>> Seguimiento(string placa, CancellationToken ct)
+    {
+        var seguimiento = await servicio.ObtenerSeguimientoAsync(placa, ct);
+        return seguimiento is null ? NotFound() : Ok(seguimiento);
+    }
+
     [HttpPost]
+    [Authorize(Roles = RolesNombres.Administrador)]
     public async Task<ActionResult<OrdenTrabajoDto>> Crear([FromBody] OrdenTrabajoCrearDto dto, CancellationToken ct)
     {
         var orden = await servicio.CrearAsync(dto, ct);

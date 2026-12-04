@@ -1,5 +1,6 @@
 using Application.Dtos;
 using Application.Services;
+using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,7 @@ public abstract class CrudControllerBase<TDto, TSaveDto>(ICrudService<TDto, TSav
     }
 
     [HttpPost]
+    [Authorize(Roles = RolesNombres.Administrador)]
     public async Task<ActionResult<TDto>> Crear([FromBody] TSaveDto dto, CancellationToken ct)
     {
         var creado = await servicio.CrearAsync(dto, ct);
@@ -29,6 +31,7 @@ public abstract class CrudControllerBase<TDto, TSaveDto>(ICrudService<TDto, TSav
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = RolesNombres.Administrador)]
     public async Task<ActionResult<TDto>> Actualizar(int id, [FromBody] TSaveDto dto, CancellationToken ct)
     {
         var resultado = await servicio.ActualizarAsync(id, dto, ct);
@@ -36,6 +39,7 @@ public abstract class CrudControllerBase<TDto, TSaveDto>(ICrudService<TDto, TSav
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = RolesNombres.Administrador)]
     public async Task<IActionResult> Eliminar(int id, CancellationToken ct) =>
         await servicio.EliminarAsync(id, ct) ? NoContent() : NotFound();
 }
