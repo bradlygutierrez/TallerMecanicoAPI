@@ -1,0 +1,147 @@
+/* Fondo: la pared de un taller, con sus franjas */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(
+    #e6e7e9 0 62%,
+    #151515 62% 66%,
+    #fff 66% 68%,
+    #d7191f 68% 72%,
+    #6b6e70 72%
+  );
+}
+
+.login-tarjeta {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(820px, 100%);
+  min-height: 460px;
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.login-marca {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px;
+  color: #fff;
+  background: #d7191f;
+  border-bottom: 14px solid #151515;
+}
+
+.login-marca h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.login-marca h1::after,
+.login-form h2::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 4px;
+  margin-top: 12px;
+  background: currentColor;
+}
+
+.login-marca p {
+  margin-top: 16px;
+}
+
+/* Engrane en la unión de los dos paneles */
+.login-engrane {
+  position: absolute;
+  left: calc(50% - 55px);
+  bottom: 50px;
+  width: 110px;
+}
+
+.login-engrane circle {
+  fill: none;
+}
+
+.login-engrane .dientes {
+  stroke: #151515;
+  stroke-width: 12;
+  stroke-dasharray: 15.7 15.7;
+}
+
+.login-engrane .aro {
+  fill: #d7191f;
+  stroke: #151515;
+  stroke-width: 14;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 64px;
+  color: #151515;
+}
+
+.login-form h2 {
+  align-self: center;
+  margin-bottom: 32px;
+  font-weight: 700;
+}
+
+.login-form h2::after {
+  margin: 12px auto 0;
+  background: #d7191f;
+}
+
+.login-form label {
+  font-size: 0.9rem;
+  color: #6b6e70;
+}
+
+.login-form input {
+  margin-bottom: 24px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid #c9cbce;
+  outline: 0;
+  background: transparent;
+}
+
+.login-form input:focus {
+  border-bottom-color: #d7191f;
+}
+
+.login-form button {
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #fff;
+  background: #d7191f;
+  transition: background 0.2s;
+}
+
+.login-form button:hover,
+.login-form button:focus-visible {
+  background: #151515;
+}
+
+/* Celular: un panel encima del otro */
+@media (max-width: 640px) {
+  .login-tarjeta {
+    grid-template-columns: 1fr;
+  }
+
+  .login-marca,
+  .login-form {
+    padding: 32px;
+  }
+
+  .login-engrane {
+    display: none;
+  }
+}
