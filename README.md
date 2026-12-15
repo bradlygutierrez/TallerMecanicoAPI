@@ -34,25 +34,63 @@ Cómo funciona:
 
 ### 1. Crear la base de datos
 
-Corre los scripts **en orden**, una sola vez, con SSMS, Azure Data Studio o `sqlcmd`:
+Crea la base vacía y corre los scripts **en orden**, una sola vez, con `sqlcmd` (o SSMS / Azure Data Studio conectado a esa base). Los scripts no crean la base: corren sobre la base a la que estés conectado, y el 01 se niega a instalar en `master`, `model`, `msdb` o `tempdb`. `-I` activa `QUOTED_IDENTIFIER`, que el script 01 necesita, y `-f 65001` lee los scripts como UTF-8 (sin él, las tildes se guardan rotas).
 
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -i Scripts\01_Taller_SQLServer2022_Schemas.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -Q "CREATE DATABASE TallerMecanicoDB"
 ```
 
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -i Scripts\02_AgregarPasswordHash.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\01_Taller_SQLServer2022_Schemas.sql
 ```
 
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -i Scripts\03_AgregarRolMecanico.sql
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\02_AgregarPasswordHash.sql
+```
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\03_AgregarRolMecanico.sql
+```
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\06_PermisosPantallaRoles.sql
+```
+
+Datos de prueba (opcionales):
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\04_DatosPrueba.sql
+```
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts\05_DatosPruebaMasivos.sql
 ```
 
 | Script | Qué hace |
 |---|---|
-| `01_...Schemas.sql` | Crea `TallerMecanicoDB`, los esquemas, las tablas, los índices y la vista de totales. Siembra los estados, el rol Administrador y el usuario `sistema` (usado para la auditoría; no puede iniciar sesión). |
+| `01_...Schemas.sql` | Crea los esquemas, las tablas, los índices y la vista de totales. Siembra los estados, el rol Administrador y el usuario `sistema` (usado para la auditoría; no puede iniciar sesión). |
 | `02_AgregarPasswordHash.sql` | Agrega la columna `PasswordHash` a los usuarios. |
 | `03_AgregarRolMecanico.sql` | Agrega el rol Mecanico. Se puede correr más de una vez. |
+| `04_DatosPrueba.sql` | Datos ficticios de demostración (opcional). |
+| `05_DatosPruebaMasivos.sql` | Datos ficticios masivos: 120 clientes, 180 vehículos, 180 órdenes (opcional). |
+| `06_PermisosPantallaRoles.sql` | Permisos por pantalla para cada rol. Va después del 03. |
+
+### Desplegar la base de datos en Somee
+
+1. Crea la base en el panel de Somee y anota el servidor (`<nombre>.mssql.somee.com`), el nombre de la base y el usuario.
+2. Corre los mismos scripts contra Somee (01 → 02 → 03 → 06; el 04 es opcional), cambiando el archivo en el comando de abajo. No corras el 05: son datos masivos y el plan gratis tiene poco espacio. Sin `-P`, `sqlcmd` pide la contraseña y no queda en el historial:
+
+```powershell
+sqlcmd -S <servidor> -U <usuario> -d <base> -I -b -f 65001 -i Scripts\01_Taller_SQLServer2022_Schemas.sql
+```
+
+3. Apunta la API a Somee con la variable de entorno `ConnectionStrings__TallerDb` (no escribas la contraseña en `appsettings` ni en el repo). Formato: `Server=<servidor>;Database=<base>;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True;Encrypt=True`
+
+```powershell
+[Environment]::SetEnvironmentVariable('ConnectionStrings__TallerDb', '<cadena>', 'User')
+```
+
+Notas: la base debe ser nueva (los ids fijos de estados, roles y usuario `sistema` dependen de que `IDENTITY` empiece en 1). El script 06 usa `STRING_AGG`, que requiere nivel de compatibilidad 140 o superior.
 
 ### 2. Configuración
 

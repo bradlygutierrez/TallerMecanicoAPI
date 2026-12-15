@@ -1,6 +1,4 @@
 -- Ejecutar después de 03_AgregarRolMecanico.sql. Migra permisos a nivel de rol.
-USE TallerMecanicoDB;
-GO
 
 DECLARE @RolMecanicoId INT =
     (SELECT RolId FROM seguridad.Rol WHERE Nombre = N'Mecanico');

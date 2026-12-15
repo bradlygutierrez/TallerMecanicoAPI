@@ -1,13 +1,11 @@
 /*
   DATOS FICTICIOS MASIVOS PARA PRUEBAS
-  Ejecutar en TallerMecanicoDB después de 01_Taller_SQLServer2022_Schemas.sql.
+  Ejecutar sobre la base de la aplicación después de 01_Taller_SQLServer2022_Schemas.sql.
   Crea 120 clientes, 180 vehículos, 180 órdenes y hasta 540 detalles, además
   de marcas, modelos, servicios y problemas de soporte.
   Es seguro volver a ejecutarlo: omite los registros de demostración existentes.
   No inserta ni modifica usuarios; usa el usuario "sistema" existente solo para auditoría.
 */
-USE TallerMecanicoDB;
-GO
 
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
