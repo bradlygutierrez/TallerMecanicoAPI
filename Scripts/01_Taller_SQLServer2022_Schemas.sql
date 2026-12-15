@@ -1,13 +1,14 @@
 /*
   SISTEMA DE GESTION DE TALLER - SQL SERVER 2022
-  Ejecutar en una instancia donde se permita crear bases de datos.
+  Ejecutar sobre una base ya creada (sqlcmd -d <base>); el script no crea la base ni cambia de base.
   Los esquemas agrupan responsabilidades, NO crean bases de datos separadas.
   No volver a ejecutar sobre una base ya inicializada: es un script de instalacion inicial.
 */
-IF DB_ID(N'TallerMecanicoDB') IS NULL
-    CREATE DATABASE TallerMecanicoDB;
-GO
-USE TallerMecanicoDB;
+IF DB_NAME() IN (N'master', N'model', N'msdb', N'tempdb')
+BEGIN
+    RAISERROR(N'Conéctate a la base de la aplicación (sqlcmd -d <base>) antes de correr este script.', 16, 1);
+    SET NOEXEC ON;
+END
 GO
 
 /* 1. ESQUEMAS */
