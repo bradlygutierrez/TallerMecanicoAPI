@@ -84,6 +84,8 @@ sqlcmd -S "(localdb)\MSSQLLocalDB" -d TallerMecanicoDB -I -b -f 65001 -i Scripts
 sqlcmd -S <servidor> -U <usuario> -d <base> -I -b -f 65001 -i Scripts\01_Taller_SQLServer2022_Schemas.sql
 ```
 
+   **Sin `sqlcmd`** (o si tu red no llega al servidor): pega en la herramienta de consultas SQL del panel de Somee el contenido de [`Scripts/somee/Somee_1_Instalacion.sql`](Scripts/somee/Somee_1_Instalacion.sql) (01 + 02 + 03 + 06) y, si quieres datos de demostración, el de [`Scripts/somee/Somee_2_DatosPrueba_Opcional.sql`](Scripts/somee/Somee_2_DatosPrueba_Opcional.sql) (04). Son los mismos scripts sin separadores `GO`: cada lote va dentro de `EXEC(N'...')` y el primer error detiene todo. Se generan con [`Scripts/somee/generar.ps1`](Scripts/somee/generar.ps1); vuelve a correrlo si cambias los scripts originales.
+
 3. Apunta la API a Somee con la variable de entorno `ConnectionStrings__TallerDb` (no escribas la contraseña en `appsettings` ni en el repo). Formato: `Server=<servidor>;Database=<base>;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True;Encrypt=True`
 
 ```powershell
@@ -127,6 +129,38 @@ dotnet test TallerMecanicoAPI.slnx
 
 [`TallerMecanicoAPI/TallerMecanicoAPI.http`](TallerMecanicoAPI/TallerMecanicoAPI.http) trae el recorrido completo: login, crear catálogos y vehículo, crear una orden, cambiar su estado, registrar un mecánico, ver el dashboard y el seguimiento. Para usarlo, haz login y pega el token en `@token`.
 
+### 6. Frontend (React + Vite)
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+Abre `http://localhost:5173`. Vite reenvía `/api` a la API (`http://localhost:5145`, o la URL de `VITE_API_URL` en `frontend/.env`), así que la API tiene que estar corriendo.
+
+## Usuarios de prueba
+
+Credenciales de demostración para el examen. Cámbialas antes de publicar la API.
+
+| Usuario | Contraseña | Rol | Pantallas | Cómo se crea |
+|---|---|---|---|---|
+| `admin` | `Admin12345!` | Administrador | todas | Al arrancar la API en Development (`Seed:Admin` en `appsettings.Development.json`). |
+| `mecanico1` | `Mecanico123!` | Mecanico | catálogos, clientes, vehículos, órdenes | `POST /api/auth/registrar` con `rolId: 2` (ejemplo 9 del `.http`) o desde la pantalla Usuarios. |
+
+`sistema` existe solo para la auditoría y no puede iniciar sesión.
+
+**Base desplegada en Somee:** `TallerMecanicoDB` en `TallerMecanicoDB.mssql.somee.com`. Tiene los dos usuarios de arriba, los datos de demostración del script 04 (vehículos `DEMO-001` a `DEMO-004` con 4 órdenes) y el recorrido de prueba de la API (vehículo `PRB67794`, orden 5 completada).
+
+## Flujo de uso
+
+1. **Login.** `admin` entra con `POST /api/auth/login` o en `/login` del frontend. La respuesta trae el token, el rol y las pantallas permitidas.
+2. **Catálogos** (admin): marcas, modelos, servicios con su precio base y problemas reportados.
+3. **Cliente y vehículo** (admin): se registra el cliente y su vehículo con placa, marca, modelo y año.
+4. **Orden de trabajo** (admin): se crea para el vehículo, con el problema reportado y los servicios. Empieza en **Pendiente**; el total sale de cantidad × precio de cada servicio.
+5. **Trabajo en el taller** (`mecanico1` o admin): la orden pasa a **EnProceso** y luego a **Completada**, o a **Cancelada** antes de completarse. Ver [Estado de proceso del carro](#estado-de-proceso-del-carro).
+6. **Seguimiento:** el cliente consulta el estado de su carro por placa, sin iniciar sesión (`GET /api/ordenes-trabajo/seguimiento/{placa}` o `/seguimiento` en el frontend).
+7. **Dashboard** (admin): órdenes por estado, órdenes abiertas, ingresadas hoy, ingresos del mes, clientes y vehículos activos.
+8. **Usuarios y roles** (admin): registrar usuarios, cambiarles el rol y decidir qué pantallas ve cada rol.
+
 ## Roles
 
 | Acción | Administrador | Mecanico |
@@ -135,11 +169,13 @@ dotnet test TallerMecanicoAPI.slnx
 | Crear, editar o eliminar catálogos, clientes y vehículos | ✔ | ✘ |
 | Crear órdenes de trabajo | ✔ | ✘ |
 | Cambiar el estado de una orden | ✔ | ✔ |
-| Seguimiento del carro por placa | ✔ | ✔ |
+| Seguimiento del carro por placa | público (sin login) | público |
 | Dashboard | ✔ | ✘ |
-| Registrar usuarios | ✔ | ✘ |
+| Usuarios y roles (registrar, cambiar rol, permisos por pantalla) | ✔ | ✘ |
 
 El rol viaja en el claim `role` del JWT. Sin token la API responde `401`; con un rol sin permiso, `403`. Para registrar un mecánico, usa `POST /api/auth/registrar` con el `rolId` de Mecanico (es `2` en una base nueva).
+
+**Permisos por pantalla:** las lecturas de los roles que no son Administrador dependen de las pantallas asignadas a su rol (`catalogos`, `clientes`, `vehiculos`, `ordenes`; tabla `seguridad.RolPermisoPantalla`, script 06). El Administrador ve todo. Una pantalla incluye la lectura de lo que necesita: `ordenes` también permite leer catálogos, clientes y vehículos, y `vehiculos` permite leer catálogos y clientes. El permiso se consulta en la base en cada petición; el menú del frontend se actualiza al volver a iniciar sesión.
 
 ## Estado de proceso del carro
 
@@ -156,36 +192,40 @@ Pendiente ──► EnProceso ──► Completada
 
 ## Endpoints
 
-Todos requieren `Authorization: Bearer <token>`, salvo el login.
+Todos requieren `Authorization: Bearer <token>`, salvo el login y el seguimiento.
 
-### Auth
+### Auth, usuarios y roles
 | Método | Ruta | Rol |
 |---|---|---|
 | POST | `/api/auth/login` | público |
 | POST | `/api/auth/registrar` | Administrador |
+| GET | `/api/usuarios` | Administrador |
+| PUT | `/api/usuarios/{id}/rol` — `{ "rolId": 2 }` | Administrador |
+| GET, POST | `/api/roles` | Administrador |
+| PUT | `/api/roles/{id}/pantallas` — `{ "pantallas": ["ordenes"] }` | Administrador |
 
 ### CRUD (catálogos, clientes, vehículos)
 Rutas base: `/api/marcas`, `/api/modelos`, `/api/servicios`, `/api/estados-orden`, `/api/problemas-reportados`, `/api/clientes`, `/api/vehiculos`.
 
 | Método | Ruta | Rol |
 |---|---|---|
-| GET | `/{base}` y `/{base}/{id}` | cualquiera autenticado |
+| GET | `/{base}` y `/{base}/{id}` | según pantalla del rol |
 | POST, PUT `/{id}`, DELETE `/{id}` | `/{base}` | Administrador |
 
 ### Órdenes de trabajo
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| GET | `/api/ordenes-trabajo?vehiculoId=&estadoOrdenId=` | autenticado | Lista con filtros opcionales |
-| GET | `/api/ordenes-trabajo/{id}` | autenticado | Orden con detalles y total |
+| GET | `/api/ordenes-trabajo?vehiculoId=&estadoOrdenId=` | pantalla `ordenes` | Lista con filtros opcionales |
+| GET | `/api/ordenes-trabajo/{id}` | pantalla `ordenes` | Orden con detalles y total |
 | POST | `/api/ordenes-trabajo` | Administrador | Crea la orden en Pendiente |
-| PUT | `/api/ordenes-trabajo/{id}/estado` | autenticado | `{ "estadoOrdenId": 2 }` |
-| GET | `/api/ordenes-trabajo/seguimiento/{placa}` | autenticado | Última orden del carro con su estado |
+| PUT | `/api/ordenes-trabajo/{id}/estado` | pantalla `ordenes` | `{ "estadoOrdenId": 2 }` |
+| GET | `/api/ordenes-trabajo/seguimiento/{placa}` | público | Última orden del carro con su estado |
 
 Ejemplo de respuesta de seguimiento:
 
 ```json
 { "placa": "M123456", "ordenTrabajoId": 1, "estadoOrdenId": 2, "estado": "EnProceso",
-  "fechaIngreso": "2026-12-04T07:31:07", "ultimaActualizacion": "2026-12-04T08:10:00", "total": 1000.00 }
+  "fechaIngreso": "2026-12-04T07:31:07", "ultimaActualizacion": "2026-12-04T08:10:00" }
 ```
 
 ### Dashboard
