@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace TallerMecanicoAPI.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = "Pantalla:ordenes")]
 [Route("api/ordenes-trabajo")]
 public class OrdenesTrabajoController(IOrdenTrabajoService servicio) : ControllerBase
 {
@@ -24,6 +24,7 @@ public class OrdenesTrabajoController(IOrdenTrabajoService servicio) : Controlle
     }
 
     [HttpGet("seguimiento/{placa}")]
+    [AllowAnonymous]
     public async Task<ActionResult<SeguimientoVehiculoDto>> Seguimiento(string placa, CancellationToken ct)
     {
         var seguimiento = await servicio.ObtenerSeguimientoAsync(placa, ct);

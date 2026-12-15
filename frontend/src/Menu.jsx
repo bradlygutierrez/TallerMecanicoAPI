@@ -9,7 +9,7 @@ function Icono({ d }) {
   )
 }
 
-export default function Menu() {
+export default function Menu({ children }) {
   const navegar = useNavigate()
   const sesion = obtenerSesion()
   const [oscuro, setOscuro] = useState(() => document.documentElement.dataset.bsTheme === 'dark')
@@ -22,6 +22,7 @@ export default function Menu() {
   }
   if (!sesion) return <Navigate to="/login" replace />
   const admin = sesion.rol === 'Administrador'
+  const puedeVer = (pantalla) => admin || sesion.pantallas?.includes(pantalla)
 
   function salir() {
     localStorage.removeItem('sesion')
@@ -34,8 +35,12 @@ export default function Menu() {
         <strong className="logo"><img src="/engrane.svg" alt="" />Taller Mecánico</strong>
         <nav>
           {admin && <NavLink to="/" end><Icono d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />Dashboard</NavLink>}
-          <NavLink to="/catalogos"><Icono d="M4 6h16M4 12h16M4 18h16" />Catálogos</NavLink>
-          <NavLink to="/clientes"><Icono d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 20c1-4 3-6 7-6s6 2 7 6M16 3a4 4 0 010 8M18 14c2 1 3 3 4 6" />Clientes</NavLink>
+          {puedeVer('catalogos') && <NavLink to="/catalogos"><Icono d="M4 6h16M4 12h16M4 18h16" />Catálogos</NavLink>}
+          {puedeVer('clientes') && <NavLink to="/clientes"><Icono d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 20c1-4 3-6 7-6s6 2 7 6M16 3a4 4 0 010 8M18 14c2 1 3 3 4 6" />Clientes</NavLink>}
+          {puedeVer('vehiculos') && <NavLink to="/vehiculos"><Icono d="M5 11l1.5-4h11L19 11M3 11h18l1 3v5h-2v-2H4v2H2v-5l1-3zM6 14h.01M18 14h.01" />Vehículos</NavLink>}
+          {puedeVer('ordenes') && <NavLink to="/ordenes" end><Icono d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />Órdenes</NavLink>}
+          {admin && <NavLink to="/ordenes/nueva"><Icono d="M12 5v14M5 12h14" />Agregar orden</NavLink>}
+          <NavLink to="/seguimiento"><Icono d="M3 12a9 9 0 1018 0 9 9 0 00-18 0zm9-5v5l3 2" />Seguimiento</NavLink>
           {admin && <NavLink to="/usuarios"><Icono d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-6 8-6s7 2 8 6" />Usuarios</NavLink>}
         </nav>
         <button className="salir" onClick={cambiarTema}>
@@ -50,7 +55,7 @@ export default function Menu() {
             <span className="avatar">{sesion.nombreUsuario[0].toUpperCase()}</span>
             <div>Bienvenido, <b>{sesion.nombreUsuario}</b><small>{sesion.rol}</small></div>
           </div>
-          <Outlet />
+          {children ?? <Outlet />}
         </div>
         <Footer />
       </main>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, obtenerSesion } from './api'
+import Paginacion from './Paginacion'
+import usePaginacion from './usePaginacion'
 
 // [campo, etiqueta, tipo, obligatorio, máximo de letras]
 const catalogos = {
@@ -24,6 +26,9 @@ export function Tabla({ ruta, config = catalogos[ruta] }) {
   const [form, setForm] = useState({})
   const [error, setError] = useState('')
   const [busqueda, setBusqueda] = useState('')
+  const filtradas = filas.filter((f) =>
+    (f.nombre ?? f.nombreCompleto).toLowerCase().includes(busqueda.toLowerCase()))
+  const paginacion = usePaginacion(filtradas)
 
   const cargar = useCallback(
     () => api(`/${ruta}`).then(setFilas).catch((e) => setError(e.message)),
@@ -105,13 +110,13 @@ export function Tabla({ ruta, config = catalogos[ruta] }) {
 
       <div className="caja table-responsive">
         <input className="form-control buscador" type="search" placeholder={`Buscar ${cosa}`} aria-label={`Buscar ${cosa}`}
-          value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+          value={busqueda} onChange={(e) => { setBusqueda(e.target.value); paginacion.cambiarPagina(1) }} />
         <table className="table table-hover align-middle">
           <thead>
             <tr>{campos.map(([c, etiqueta]) => <th key={c}>{etiqueta}</th>)}{admin && <th />}</tr>
           </thead>
           <tbody>
-            {filas.filter((f) => (f.nombre ?? f.nombreCompleto).toLowerCase().includes(busqueda.toLowerCase())).map((fila) => (
+            {paginacion.elementos.map((fila) => (
               <tr key={fila.id}>
                 {campos.map(([c]) => <td key={c}>{mostrar(fila, c)}</td>)}
                 {admin && (
@@ -124,7 +129,8 @@ export function Tabla({ ruta, config = catalogos[ruta] }) {
             ))}
           </tbody>
         </table>
-        {filas.length === 0 && <p>No hay registros todavía. Agrega el primero con el formulario.</p>}
+        {filtradas.length === 0 && <p>No hay registros que coincidan con la búsqueda.</p>}
+        <Paginacion datos={paginacion} />
       </div>
       </div>
     </>

@@ -10,6 +10,7 @@ public class TallerDbContext(DbContextOptions<TallerDbContext> options, IUsuario
     public DbSet<EstadoExistencia> EstadosExistencia => Set<EstadoExistencia>();
     public DbSet<Rol> Roles => Set<Rol>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<RolPermisoPantalla> PermisosRolPantalla => Set<RolPermisoPantalla>();
     public DbSet<Marca> Marcas => Set<Marca>();
     public DbSet<Modelo> Modelos => Set<Modelo>();
     public DbSet<Servicio> Servicios => Set<Servicio>();

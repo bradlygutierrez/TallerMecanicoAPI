@@ -43,3 +43,15 @@ public class UsuarioConfig : IEntityTypeConfiguration<Usuario>
         b.HasQueryFilter(e => e.EstadoExistenciaId == EstadoExistenciaIds.Activo);
     }
 }
+
+public class RolPermisoPantallaConfig : IEntityTypeConfiguration<RolPermisoPantalla>
+{
+    public void Configure(EntityTypeBuilder<RolPermisoPantalla> b)
+    {
+        b.ToTable("RolPermisoPantalla", "seguridad");
+        b.HasKey(e => new { e.RolId, e.Pantalla }).HasName("PK_RolPermisoPantalla");
+        b.Property(e => e.Pantalla).HasMaxLength(40).IsRequired();
+        b.HasOne(e => e.Rol).WithMany(r => r.PermisosPantalla)
+            .HasForeignKey(e => e.RolId).HasConstraintName("FK_RolPermisoPantalla_Rol");
+    }
+}

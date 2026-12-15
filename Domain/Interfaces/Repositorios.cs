@@ -33,6 +33,17 @@ public interface IOrdenTrabajoRepository : IRepository<OrdenTrabajo>
 public interface IUsuarioRepository : IRepository<Usuario>
 {
     Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario, CancellationToken ct = default);
+    Task<List<Usuario>> ListarConRolesAsync(CancellationToken ct = default);
+    Task<Usuario?> ObtenerConRolAsync(int id, CancellationToken ct = default);
+    Task<IReadOnlyList<string>> ObtenerPantallasAsync(int id, CancellationToken ct = default);
     /// <summary>Ignora el borrado lógico: el nombre es UNIQUE aunque el usuario esté inactivo.</summary>
     Task<bool> ExisteNombreAsync(string nombreUsuario, CancellationToken ct = default);
+}
+
+public interface IRolRepository : IRepository<Rol>
+{
+    Task<List<Rol>> ListarConPermisosAsync(CancellationToken ct = default);
+    Task<Rol?> ObtenerConPermisosAsync(int id, CancellationToken ct = default);
+    Task<bool> ExisteNombreAsync(string nombre, CancellationToken ct = default);
+    void ReemplazarPermisosPantalla(Rol rol, IReadOnlyCollection<string> pantallas);
 }

@@ -33,6 +33,9 @@ public class MappingProfile : Profile
 
         // Usuarios
         CreateMap<Usuario, UsuarioDto>()
-            .ForCtorParam(nameof(UsuarioDto.Rol), o => o.MapFrom(u => u.Rol.Nombre));
+            .ForCtorParam(nameof(UsuarioDto.RolId), o => o.MapFrom(u => u.RolId))
+            .ForCtorParam(nameof(UsuarioDto.Rol), o => o.MapFrom(u => u.Rol.Nombre))
+            .ForCtorParam(nameof(UsuarioDto.Pantallas), o => o.MapFrom(u =>
+                u.Rol.PermisosPantalla.Select(p => p.Pantalla).ToList()));
     }
 }

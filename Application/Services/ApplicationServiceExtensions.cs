@@ -22,6 +22,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IOrdenTrabajoService, OrdenTrabajoService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRolService, RolService>();
         return services;
     }
 }

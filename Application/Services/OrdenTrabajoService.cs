@@ -91,9 +91,8 @@ public class OrdenTrabajoService(
     {
         var orden = await ordenes.ObtenerUltimaPorPlacaAsync(placa, ct);
         if (orden is null) return null;
-        var totales = await ordenes.ObtenerTotalesAsync([orden.Id], ct);
         return new SeguimientoVehiculoDto(orden.Vehiculo.Placa, orden.Id, orden.EstadoOrdenId,
-            orden.EstadoOrden.Nombre, orden.FechaIngreso, orden.FechaActualizacion, totales.GetValueOrDefault(orden.Id));
+            orden.EstadoOrden.Nombre, orden.FechaIngreso, orden.FechaActualizacion);
     }
 
     private async Task<OrdenTrabajoDto> ConTotalAsync(OrdenTrabajo orden, CancellationToken ct)

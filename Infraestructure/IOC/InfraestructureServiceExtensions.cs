@@ -16,6 +16,7 @@ public static class InfraestructureServiceExtensions
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IOrdenTrabajoRepository, OrdenTrabajoRepository>();
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<IRolRepository, RolRepository>();
         return services;
     }
 }

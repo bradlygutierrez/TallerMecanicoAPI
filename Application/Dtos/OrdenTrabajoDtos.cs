@@ -27,4 +27,10 @@ public record OrdenTrabajoDto(
     List<DetalleOrdenTrabajoDto> Detalles) : IConId;
 
 
-public record SeguimientoVehiculoDto(string Placa, int OrdenTrabajoId, int EstadoOrdenId, string Estado, DateTime FechaIngreso, DateTime? UltimaActualizacion, decimal Total);
+public record SeguimientoVehiculoDto(
+    string Placa,
+    int OrdenTrabajoId,
+    int EstadoOrdenId,
+    string Estado,
+    DateTime FechaIngreso,
+    DateTime? UltimaActualizacion);

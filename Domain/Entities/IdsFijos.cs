@@ -30,3 +30,21 @@ public static class RolesNombres
     public const string Administrador = "Administrador";
     public const string Mecanico = "Mecanico";
 }
+
+public static class PantallasIds
+{
+    public const string Catalogos = "catalogos";
+    public const string Clientes = "clientes";
+    public const string Vehiculos = "vehiculos";
+    public const string Ordenes = "ordenes";
+
+    public static IReadOnlyList<string> Asignables { get; } = Array.AsReadOnly(new[]
+    {
+        Catalogos,
+        Clientes,
+        Vehiculos,
+        Ordenes
+    });
+
+    public static string Politica(string pantalla) => $"Pantalla:{pantalla}";
+}

@@ -1,4 +1,6 @@
 using System.Text;
+using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,6 +16,7 @@ public static class JwtExtensions
             throw new InvalidOperationException("Jwt:Key debe tener al menos 32 caracteres.");
 
         services.Configure<JwtOpciones>(configuracion.GetSection("Jwt"));
+        services.AddScoped<IAuthorizationHandler, PantallaPermisoAuthorizationHandler>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(opciones =>
             {
@@ -32,7 +35,20 @@ public static class JwtExtensions
                     RoleClaimType = "role"
                 };
             });
-        services.AddAuthorization();
+        services.AddAuthorization(opciones =>
+        {
+            opciones.AddPolicy(PantallasIds.Politica(PantallasIds.Catalogos), politica =>
+                politica.Requirements.Add(new PantallaPermisoRequirement(
+                    new[] { PantallasIds.Catalogos, PantallasIds.Vehiculos, PantallasIds.Ordenes })));
+            opciones.AddPolicy(PantallasIds.Politica(PantallasIds.Clientes), politica =>
+                politica.Requirements.Add(new PantallaPermisoRequirement(
+                    new[] { PantallasIds.Clientes, PantallasIds.Vehiculos, PantallasIds.Ordenes })));
+            opciones.AddPolicy(PantallasIds.Politica(PantallasIds.Vehiculos), politica =>
+                politica.Requirements.Add(new PantallaPermisoRequirement(
+                    new[] { PantallasIds.Vehiculos, PantallasIds.Ordenes })));
+            opciones.AddPolicy(PantallasIds.Politica(PantallasIds.Ordenes), politica =>
+                politica.Requirements.Add(new PantallaPermisoRequirement(new[] { PantallasIds.Ordenes })));
+        });
         return services;
     }
 }

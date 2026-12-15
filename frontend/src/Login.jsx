@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import './Login.css'
 import Footer from './Footer'
@@ -37,13 +37,6 @@ export default function Login() {
           <p>Clientes, vehículos y órdenes de trabajo en un solo lugar.</p>
         </section>
 
-        <div className="login-engrane" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <circle className="dientes" cx="50" cy="50" r="40" />
-            <circle className="aro" cx="50" cy="50" r="28" />
-          </svg>
-        </div>
-
         <form className="login-form" onSubmit={entrar}>
           <h2>Iniciar sesión</h2>
 
@@ -58,6 +51,9 @@ export default function Login() {
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
           <button disabled={cargando}>{cargando ? 'Entrando…' : 'Entrar'}</button>
+          <p className="login-seguimiento">
+            ¿Ya tienes una orden? <Link to="/seguimiento">Consulta su estado</Link>
+          </p>
         </form>
       </div>
       <Footer />

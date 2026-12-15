@@ -22,7 +22,14 @@ export async function api(ruta, { method = 'GET', body } = {}) {
 
   const datos = await res.json().catch(() => null)
   if (!res.ok) {
-    throw new Error(datos?.detail ?? datos?.title ?? 'No se pudo conectar con la API. Revisa que esté corriendo.')
+    const mensaje = datos?.detail ?? datos?.title ?? (
+      res.status === 403
+        ? 'No tienes permiso para realizar esta acción.'
+        : res.status === 404
+          ? 'No se encontró el registro solicitado.'
+          : 'No se pudo conectar con la API. Revisa que esté corriendo.'
+    )
+    throw new Error(mensaje)
   }
   return datos
 }
